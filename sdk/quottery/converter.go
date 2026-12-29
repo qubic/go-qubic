@@ -23,7 +23,7 @@ func (bic betInfoConverter) ToProto(bi BetInfo) (*qubicpb.BetInfo, error) {
 	description := string(bi.Description[:])
 
 	maxNOption := 8
-	if int(bi.NumberOfOptions) < maxNOption {
+	if bi.NumberOfOptions < uint32(maxNOption) {
 		maxNOption = int(bi.NumberOfOptions)
 	}
 

@@ -109,6 +109,10 @@ func (ab *ActiveBets) UnmarshallFromReader(r io.Reader) error {
 		return fmt.Errorf("reading quottery active bets count: %w", err)
 	}
 
+	if ab.Count > uint32(len(ab.BetIDs)) {
+		return fmt.Errorf("invalid bet count %d from node, maximum is %d", ab.Count, len(ab.BetIDs))
+	}
+
 	return nil
 }
 

@@ -14,8 +14,7 @@ const (
 type PublicPeers []string
 
 func (pp *PublicPeers) UnmarshallFromReader(r io.Reader) error {
-	var header RequestResponseHeader
-	err := binary.Read(r, binary.BigEndian, &header)
+	header, err := ReadHeader(r)
 	if err != nil {
 		return fmt.Errorf("reading header: %w", err)
 	}
@@ -43,14 +42,12 @@ func (pp *PublicPeers) UnmarshallFromReader(r io.Reader) error {
 		*pp = append(*pp, ip.String())
 	}
 
-	var nextHeader RequestResponseHeader
-	err = binary.Read(r, binary.BigEndian, &nextHeader)
+	nextHeader, err := ReadHeader(r)
 	if err != nil {
 		return fmt.Errorf("reading header: %w", err)
 	}
 
-	ignoredBytes := make([]byte, nextHeader.GetSize()-uint32(binary.Size(nextHeader)))
-	_, err = r.Read(ignoredBytes)
+	err = nextHeader.SkipPayload(r)
 	if err != nil {
 		return fmt.Errorf("reading ignored bytes: %w", err)
 	}
